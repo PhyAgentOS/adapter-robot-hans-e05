@@ -1,0 +1,53 @@
+# Han's Robot Elfin E05-L Pro real-hardware node configuration (HRIF TCP 10003)
+
+endpoint_id: robot.hans_e05
+
+robot:
+  # Default Han's Robot controller HRIF TCP endpoint.
+  # Override at runtime via env HANS_E05_IP / HANS_E05_PORT.
+  ip: 192.168.10.10
+  port: 10003
+  rbt_id: 0
+  socket_timeout_s: 3.0
+  # Must remain below gateway.yaml tools.invoke_timeout_ms (60000 ms) with margin
+  motion_timeout_s: 45.0
+  poll_interval_s: 0.08
+
+safety:
+  # Motion and DO IO are enabled with conservative speed caps & workspace bounds.
+  # Set allow_motion: false for strict read-only monitoring mode.
+  allow_motion: true
+  allow_io: true
+
+  # Joint motion (MoveJ) velocity/acceleration percentages
+  default_joint_vel_percent: 15.0
+  max_joint_vel_percent: 30.0
+  default_joint_acc_percent: 30.0
+  max_joint_acc_percent: 60.0
+
+  # Linear motion (MoveL) velocity (mm/s) and acceleration (mm/s^2)
+  default_linear_vel_mm_s: 50.0
+  max_linear_vel_mm_s: 150.0
+  default_linear_acc_mm_s2: 100.0
+  max_linear_acc_mm_s2: 300.0
+
+  # E05-L Pro rotational joint limits (deg); tighten per physical cell clearance
+  joint_min_deg: [-355.0, -135.0, -153.0, -355.0, -180.0, -355.0]
+  joint_max_deg: [355.0, 135.0, 153.0, 355.0, 180.0, 355.0]
+
+  # Conservative Cartesian workspace box in Base frame (mm)
+  # Keep z_min above tabletop to prevent collisions during initial bring-up
+  workspace_min_mm: [-900.0, -900.0, 50.0]
+  workspace_max_mm: [900.0, 900.0, 1100.0]
+  # E05-L Pro nominal reach is 950 mm
+  max_xy_radius_mm: 920.0
+
+  # Allowed digital output bits for SetEndDO (tool flange) and SetBoxDO (control box)
+  allowed_end_do_bits: [0, 1, 2, 3]
+  allowed_box_do_bits: [0, 1, 2, 3, 4, 5, 6, 7]
+
+registration:
+  enabled: true
+  response_timeout_ms: 1000
+  initial_backoff_ms: 200
+  max_backoff_ms: 2000

@@ -1,0 +1,22 @@
+# Forge 2 (Dora 1.x) homomorphic control real-hardware template
+# Requires a physical master arm publisher and operator-supervised cell clearance.
+# Note: config/robot.example.yaml defaults to safety.allow_motion=false.
+nodes:
+  - id: safety_clip
+    path: ../../02_dora_tests/node_python.sh
+    args: ./safety_clip.py --max-step-rad 0.08
+    inputs:
+      master_command: dora/timer/millis/1000  # replace with master_arm/joint_state adapter
+      follower_state: follower_real/joint_state
+    outputs:
+      - safe_command
+
+  - id: follower_real
+    path: ../../02_dora_tests/node_python.sh
+    args: ../../02_dora_tests/robot_state_publisher.py --mode real --config ../../../config/robot.example.yaml
+    inputs:
+      tick: dora/timer/millis/100
+      joint_command: safety_clip/safe_command
+    outputs:
+      - joint_state
+      - driver_status

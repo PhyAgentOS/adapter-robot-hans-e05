@@ -1,0 +1,16 @@
+[project]
+name = "robots-hans-e05-runtime"
+version = "2.0.0"
+description = "Self-contained Python 3.12 runtime manifest for the PAOS Forge 2 robots_hans_e05 Node"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "forge-tool[dora]==2.1.0",
+    "dora-rs==1.0.1",
+    "forge-msgs==2.2.0",
+    "forge-common==2.1.0",
+    "numpy>=2,<3",
+    "pyyaml>=6.0",
+]
+
+[tool.uv]
+package = false

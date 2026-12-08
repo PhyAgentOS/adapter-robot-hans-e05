@@ -1,0 +1,12 @@
+# Forge 2 (Dora 1.x) VR teleoperation real-hardware template
+# Replace vr_teleop_node with your site VR IK bridge using config/vr.example.yaml
+# after verifying direction, scale, and limits in dataflow.sim.yaml.
+nodes:
+  - id: hans_robot_driver
+    path: ../../02_dora_tests/node_python.sh
+    args: ../../02_dora_tests/robot_state_publisher.py --mode real --config ../../../config/robot.example.yaml
+    inputs:
+      tick: dora/timer/millis/100
+    outputs:
+      - joint_state
+      - driver_status

@@ -1,0 +1,25 @@
+# Han's Robot E05-L Pro real-hardware Dora 1.x dataflow (PAOS Forge 2 Registry Nodes)
+
+nodes:
+  - id: gateway
+    path: ${FORGE_RUNTIME_BIN}/gateway
+    args: --config gateway.yaml
+    inputs:
+      tick: dora/timer/millis/50
+      arm_tool_in:
+        source: hans_e05/tool_out
+        queue_size: 1000
+    outputs:
+      - tool_response
+      - arm_tool_out
+
+  - id: hans_e05
+    path: ${FORGE_RUNTIME_BIN}/robots_hans_e05
+    args: --config ${PAOS_SKILL_ROOT}/profiles/hans_e05_real/hans_e05.yaml
+    inputs:
+      tick: dora/timer/millis/50
+      tool_in:
+        source: gateway/arm_tool_out
+        queue_size: 1000
+    outputs:
+      - tool_out
