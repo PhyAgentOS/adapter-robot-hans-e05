@@ -1,0 +1,43 @@
+# Han's Robot Elfin E05-L Pro — VR Teleoperation Configuration Example
+#
+# Status: VR headset is not deployed in the current single-arm workcell.
+# Keep `enabled: false` until VR teleop calibration (rotation, scale, t_ee)
+# is verified in simulation first (`examples/03_workflows/vr_teleoperation/dataflow.sim.yaml`).
+
+vr_teleoperation:
+  enabled: false
+  status: not_configured_on_site
+  coordinate_convention: base_right_handed_xyz
+
+  # Reference Modified DH parameters (Craig convention, from assets/urdf/elfin5_l.urdf; see docs/mdh.md)
+  mdh:
+    source: "huayan-robotics/elfin_model @ 84baf18d37eefa46b6f092c7fa1f105f81f70ecb"
+    joints:
+      - {name: joint1, a_prev_m: 0.000000, alpha_prev_rad: 0.000000, d_m: 0.220000, theta_offset_rad: 0.000000}
+      - {name: joint2, a_prev_m: 0.000000, alpha_prev_rad: 1.570800, d_m: -0.284529, theta_offset_rad: 1.570792}
+      - {name: joint3, a_prev_m: 0.455000, alpha_prev_rad: 3.141585, d_m: -0.284529, theta_offset_rad: -1.570801}
+      - {name: joint4, a_prev_m: 0.000000, alpha_prev_rad: -1.570800, d_m: 0.495000, theta_offset_rad: 3.141593}
+      - {name: joint5, a_prev_m: 0.000000, alpha_prev_rad: -1.570800, d_m: 0.000000, theta_offset_rad: -3.141593}
+      - {name: joint6, a_prev_m: 0.000000, alpha_prev_rad: -1.570800, d_m: 0.156500, theta_offset_rad: -3.141593}
+
+  # Controller-to-base rotation mapping (3x3 identity placeholder; calibrate before VR use)
+  rotation:
+    - [1.0, 0.0, 0.0]
+    - [0.0, 1.0, 0.0]
+    - [0.0, 0.0, 1.0]
+
+  # Translational scale from VR controller motion to robot TCP displacement
+  scale:
+    x: 0.5
+    y: 0.5
+    z: 0.5
+
+  # End-effector transform from elfin_link6 to flange / active TCP (meters, radians)
+  t_ee:
+    xyz_m: [0.0, 0.0, 0.1565]
+    rpy_rad: [0.0, 0.0, 0.0]
+
+  safety:
+    max_linear_vel_mm_s: 80.0
+    workspace_min_mm: [-700.0, -700.0, 100.0]
+    workspace_max_mm: [700.0, 700.0, 950.0]

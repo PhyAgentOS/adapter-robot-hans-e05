@@ -1,0 +1,18 @@
+# Real E05-L Pro read-only Forge 2 (Dora 1.x) state publisher test
+# Uses config/robot.example.yaml where allow_motion=false (strictly read-only, zero motion).
+nodes:
+  - id: hans_robot_driver
+    path: ./node_python.sh
+    args: ./robot_state_publisher.py --mode real --config ../../config/robot.example.yaml
+    inputs:
+      tick: dora/timer/millis/250
+    outputs:
+      - joint_state
+      - driver_status
+
+  - id: state_monitor
+    path: ./node_python.sh
+    args: ./robot_action_subscriber.py
+    inputs:
+      joint_state: hans_robot_driver/joint_state
+      driver_status: hans_robot_driver/driver_status

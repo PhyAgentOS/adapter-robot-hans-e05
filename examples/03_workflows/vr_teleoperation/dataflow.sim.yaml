@@ -1,0 +1,19 @@
+# Forge 2 (Dora 1.x) VR teleoperation simulation template (uses config/vr.example.yaml)
+nodes:
+  - id: sim_robot
+    path: ../../02_dora_tests/node_python.sh
+    args: ../sim_basic_motion/mujoco_sim_node.py
+    inputs:
+      tick: dora/timer/millis/50
+      joint_command: vr_source_stub/joint_command
+    outputs:
+      - joint_state
+
+  - id: vr_source_stub
+    path: ../../02_dora_tests/node_python.sh
+    args: ../sim_basic_motion/sweep_source_node.py
+    inputs:
+      tick: dora/timer/millis/400
+      joint_state: sim_robot/joint_state
+    outputs:
+      - joint_command

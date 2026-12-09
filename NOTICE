@@ -1,0 +1,10 @@
+Han's Robot (Huayan Robotics) Elfin E05-L Pro Adapter for PhyAgentOS
+Copyright 2026 PhyAgentOS Contributors
+
+This product includes robot model assets (URDF, xacro, STL meshes, MJCF, and GLB)
+derived from upstream manufacturer robot descriptions. Their provenance and
+third-party notices are listed in THIRD_PARTY_NOTICES.md and assets/README.md.
+
+Han's Robot, Huayan Robotics, and Elfin are trademarks of their respective
+owners. This project is not endorsed by, sponsored by, or affiliated with the
+trademark owners.

@@ -1,0 +1,50 @@
+# Han's Robot Elfin E05-L Pro — Robot Adapter Configuration Example
+# Copy and adjust for your local workcell; override IP/port via HANS_E05_IP / HANS_E05_PORT.
+
+robot:
+  name: hans_e05_lpro
+  model: E05-L_Pro
+  protocol: hrif_tcp
+  ip: 192.168.10.10
+  port: 10003
+  rbt_id: 0
+  socket_timeout_s: 3.0
+  mode: real  # "real" (HRIF TCP) or "fake" (offline simulator)
+
+kinematics:
+  urdf: assets/urdf/elfin5_l.urdf
+  mjcf: assets/mjcf/hans_e05_lpro.xml
+  mjcf_scene: assets/mjcf/scene.xml
+  glb: assets/glb/hans_e05_lpro.glb
+  actuator_order:
+    - joint1
+    - joint2
+    - joint3
+    - joint4
+    - joint5
+    - joint6
+  state_unit: rad
+  action_unit: rad
+  # URDF / MJCF joint limits (rad); tighten per physical workcell clearance
+  joint_min_rad: [-3.14, -2.35, -2.61, -3.14, -2.56, -3.14]
+  joint_max_rad: [3.14, 2.35, 2.61, 3.14, 2.56, 3.14]
+  home_rad: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+end_effector:
+  type: digital_io  # pneumatic suction / end-flange DO or box DO
+  default_target: end
+  allowed_end_do_bits: [0, 1, 2, 3]
+  allowed_box_do_bits: [0, 1, 2, 3, 4, 5, 6, 7]
+  t_ee_m: [0.0, 0.0, 0.1565]
+
+safety:
+  allow_motion: false  # set true only after cell clearance and E-stop readiness
+  allow_io: false
+  max_joint_step_rad: 0.15
+  default_joint_vel_percent: 10.0
+  max_joint_vel_percent: 30.0
+  default_joint_acc_percent: 20.0
+  max_joint_acc_percent: 60.0
+  workspace_min_mm: [-900.0, -900.0, 50.0]
+  workspace_max_mm: [900.0, 900.0, 1100.0]
+  max_xy_radius_mm: 920.0

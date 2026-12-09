@@ -1,0 +1,38 @@
+# Offline Forge 2 (Dora 1.x) node & topic test (fake driver, zero hardware required)
+nodes:
+  - id: hans_robot_driver
+    path: ./node_python.sh
+    args: ./robot_state_publisher.py --mode fake --config ../../config/robot.example.yaml
+    inputs:
+      tick: dora/timer/millis/200
+      joint_command: action_harness/joint_command
+      end_effector_cmd: ee_harness/end_effector_cmd
+    outputs:
+      - joint_state
+      - driver_status
+
+  - id: action_harness
+    path: ./node_python.sh
+    args: ./robot_action_subscriber.py --send-commands
+    inputs:
+      tick: dora/timer/millis/500
+      joint_state: hans_robot_driver/joint_state
+      driver_status: hans_robot_driver/driver_status
+    outputs:
+      - joint_command
+
+  - id: ee_harness
+    path: ./node_python.sh
+    args: ./end_effector_test.py
+    inputs:
+      tick: dora/timer/millis/700
+    outputs:
+      - end_effector_cmd
+
+  - id: camera_topic
+    path: ./node_python.sh
+    args: ./camera_topic_test.py
+    inputs:
+      tick: dora/timer/millis/500
+    outputs:
+      - image

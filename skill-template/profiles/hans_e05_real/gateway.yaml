@@ -1,0 +1,255 @@
+# Forge Gateway configuration for Han's Robot Elfin E05-L Pro (Forge 2 / gateway 2.0.3)
+# Port 19004 avoids collision with duck-open-duck (19002) and grasp-direct (19003).
+
+host: 127.0.0.1
+port: 19004
+joint_order: []
+image_input_ids: []
+
+readiness:
+  require_proprio_state: false
+  require_images: false
+
+tools:
+  enabled: true
+  lease_ttl_ms: 10000
+  invoke_timeout_ms: 60000
+  request_input_id: tool_request
+  # Required so gateway polls tool.result.request after Action acceptance.
+  response_output_id: tool_response
+
+  specs:
+    - tool_id: robot.read_state
+      implementation_id: robot.hans_e05
+      endpoint_id: robot.hans_e05
+      operation: read_state
+      semantics: query
+      description: >-
+        Read current Han's Robot E05-L Pro status, FSM code, safety flags
+        (enabled, error, estop, safety_guard, moving), 6-axis joint angles
+        (deg and rad), and TCP pose in Base frame ([X_mm, Y_mm, Z_mm,
+        Rx_deg, Ry_deg, Rz_deg], extrinsic XYZ Euler R = Rz @ Ry @ Rx).
+        Pure read-only operation with zero robot motion.
+      input_schema:
+        type: object
+        additionalProperties: false
+        properties: {}
+      output_schema:
+        type: object
+        additionalProperties: false
+        required:
+          - model
+          - fsm
+          - ready_for_motion
+          - moving
+          - enabled
+          - error
+          - error_code
+          - estop
+          - safety_guard
+          - electrified
+          - in_pos
+          - joints_deg
+          - joints_rad
+          - tcp_mm_deg
+          - tcp_pose_m_deg
+          - motion_enabled_in_config
+          - io_enabled_in_config
+        properties:
+          model: {type: string}
+          fsm: {type: integer}
+          ready_for_motion: {type: boolean}
+          moving: {type: boolean}
+          enabled: {type: boolean}
+          error: {type: boolean}
+          error_code: {type: integer}
+          estop: {type: boolean}
+          safety_guard: {type: boolean}
+          electrified: {type: boolean}
+          in_pos: {type: boolean}
+          joints_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          joints_rad:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          tcp_mm_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          tcp_pose_m_deg:
+            type: object
+            additionalProperties: false
+            required: [x_m, y_m, z_m, rx_deg, ry_deg, rz_deg]
+            properties:
+              x_m: {type: number}
+              y_m: {type: number}
+              z_m: {type: number}
+              rx_deg: {type: number}
+              ry_deg: {type: number}
+              rz_deg: {type: number}
+          motion_enabled_in_config: {type: boolean}
+          io_enabled_in_config: {type: boolean}
+      readiness: []
+      robot_frame_profile: &hans_frames
+        robot_id: hans_e05_l_pro
+        base_frame: base
+        tool_frame: tcp
+        frames:
+          hans_base: base
+          hans_tcp: tcp
+        directions:
+          forward: {frame: base, axis: x, sign: 1}
+          left: {frame: base, axis: y, sign: 1}
+          up: {frame: base, axis: z, sign: 1}
+
+    - tool_id: motion.move_joints
+      implementation_id: robot.hans_e05
+      endpoint_id: robot.hans_e05
+      operation: move_joints
+      semantics: action
+      description: >-
+        Execute joint-space MoveJ on the Han's E05-L Pro controller. Targets
+        are 6 joint angles in degrees [J1..J6]. Speed/acceleration are capped
+        by hans_e05.yaml safety limits. Supports cancellation via GrpStop.
+      input_schema:
+        type: object
+        additionalProperties: false
+        required: [joints_deg]
+        properties:
+          joints_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          vel_percent:
+            type: number
+            exclusiveMinimum: 0
+            maximum: 30
+          acc_percent:
+            type: number
+            exclusiveMinimum: 0
+            maximum: 60
+      output_schema:
+        type: object
+        additionalProperties: false
+        required: [elapsed_s]
+        properties:
+          target_joints_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          achieved_joints_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          achieved_tcp_mm_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          max_joint_error_deg: {type: number, minimum: 0}
+          elapsed_s: {type: number, minimum: 0}
+      readiness: []
+      robot_frame_profile: *hans_frames
+
+    - tool_id: motion.move_pose
+      implementation_id: robot.hans_e05
+      endpoint_id: robot.hans_e05
+      operation: move_pose
+      semantics: action
+      description: >-
+        Execute Cartesian linear MoveL on the Han's E05-L Pro controller in
+        Base frame. pose_mm_deg is [X_mm, Y_mm, Z_mm, Rx_deg, Ry_deg, Rz_deg]
+        using Han's official extrinsic XYZ Euler convention (R = Rz @ Ry @ Rx).
+        Workspace box, reach radius, and linear speed caps are enforced before
+        dispatch. Supports cancellation via GrpStop.
+      input_schema:
+        type: object
+        additionalProperties: false
+        required: [pose_mm_deg]
+        properties:
+          pose_mm_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          vel_mm_s:
+            type: number
+            exclusiveMinimum: 0
+            maximum: 150
+          acc_mm_s2:
+            type: number
+            exclusiveMinimum: 0
+            maximum: 300
+      output_schema:
+        type: object
+        additionalProperties: false
+        required: [elapsed_s]
+        properties:
+          target_pose_mm_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          achieved_tcp_mm_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          achieved_joints_deg:
+            type: array
+            minItems: 6
+            maxItems: 6
+            items: {type: number}
+          position_error_mm: {type: number, minimum: 0}
+          elapsed_s: {type: number, minimum: 0}
+      readiness: []
+      robot_frame_profile: *hans_frames
+
+    - tool_id: io.set_do
+      implementation_id: robot.hans_e05
+      endpoint_id: robot.hans_e05
+      operation: set_do
+      semantics: action
+      description: >-
+        Set a digital output bit on the Han's E05-L Pro tool flange (target=end,
+        HRIF SetEndDO) or control box (target=box, HRIF SetBoxDO), e.g. to
+        actuate a pneumatic suction solenoid valve.
+      input_schema:
+        type: object
+        additionalProperties: false
+        required: [target, bit, value]
+        properties:
+          target:
+            type: string
+            enum: [end, box]
+          bit:
+            type: integer
+            minimum: 0
+            maximum: 15
+          value:
+            type: boolean
+      output_schema:
+        type: object
+        additionalProperties: false
+        required: [target, bit, value, elapsed_s]
+        properties:
+          target: {type: string}
+          bit: {type: integer}
+          value: {type: boolean}
+          elapsed_s: {type: number, minimum: 0}
+      readiness: []
+      robot_frame_profile: *hans_frames
+
+  providers:
+    - endpoint_id: robot.hans_e05
+      input_id: arm_tool_in
+      output_id: arm_tool_out

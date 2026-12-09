@@ -1,0 +1,28 @@
+# Forge 2 (Dora 1.x) homomorphic control simulation workflow (synthetic master -> safety_clip -> MuJoCo follower)
+nodes:
+  - id: master_source
+    path: ../../02_dora_tests/node_python.sh
+    args: ../sim_basic_motion/sweep_source_node.py
+    inputs:
+      tick: dora/timer/millis/400
+      joint_state: follower_sim/joint_state
+    outputs:
+      - joint_command
+
+  - id: safety_clip
+    path: ../../02_dora_tests/node_python.sh
+    args: ./safety_clip.py --max-step-rad 0.12
+    inputs:
+      master_command: master_source/joint_command
+      follower_state: follower_sim/joint_state
+    outputs:
+      - safe_command
+
+  - id: follower_sim
+    path: ../../02_dora_tests/node_python.sh
+    args: ../sim_basic_motion/mujoco_sim_node.py
+    inputs:
+      tick: dora/timer/millis/50
+      joint_command: safety_clip/safe_command
+    outputs:
+      - joint_state

@@ -1,0 +1,19 @@
+# Forge 2 (Dora 1.x) MuJoCo basic motion workflow for Han's Robot E05-L Pro
+nodes:
+  - id: mujoco_sim
+    path: ../../02_dora_tests/node_python.sh
+    args: ./mujoco_sim_node.py
+    inputs:
+      tick: dora/timer/millis/50
+      joint_command: sweep_source/joint_command
+    outputs:
+      - joint_state
+
+  - id: sweep_source
+    path: ../../02_dora_tests/node_python.sh
+    args: ./sweep_source_node.py
+    inputs:
+      tick: dora/timer/millis/350
+      joint_state: mujoco_sim/joint_state
+    outputs:
+      - joint_command

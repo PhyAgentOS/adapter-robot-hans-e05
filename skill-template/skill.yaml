@@ -1,0 +1,47 @@
+manifest_version: 2
+forge_version: "2"
+name: hans-e05-arm
+version: "2.0.0"
+description: >-
+  Han's Robot Elfin E05-L Pro industrial arm PAOS Forge 2 Skill backed by
+  published Forge 2 Registry Nodes (gateway 2.0.3 + robots_hans_e05 2.0.0 HRIF
+  TCP/IP 10003 ToolEndpoint exposing robot.read_state, motion.move_joints,
+  motion.move_pose, and io.set_do).
+skill_document: SKILL.md
+gateway_url: http://127.0.0.1:19004
+required_tools:
+  - robot.read_state
+  - motion.move_joints
+  - motion.move_pose
+  - io.set_do
+profiles:
+  hans_e05_real:
+    dataflow: profiles/hans_e05_real/dataflow.yaml
+    startup_timeout_s: 60
+    required_binaries:
+      - gateway
+      - robots_hans_e05
+    required_assets:
+      - profiles/hans_e05_real/gateway.yaml
+      - profiles/hans_e05_real/hans_e05.yaml
+    required_environment: []
+    environment: {}
+artifacts:
+  resolver: registry
+  nodes:
+    gateway:
+      artifact_id: gateway-2.0.3-linux-x86_64
+      version: "2.0.3"
+      platform: linux
+      arch: x86_64
+      artifact_type: executable_tar_gz
+      entrypoint: gateway
+      sha256: "42e4f9c23cf30d5f01344232ff174e51e22f74a82aa4ec192a640eb167b0e79c"
+    robots_hans_e05:
+      artifact_id: robots_hans_e05-2.0.0-linux-x86_64
+      version: "2.0.0"
+      platform: linux
+      arch: x86_64
+      artifact_type: directory_tar_gz
+      entrypoint: robots_hans_e05
+      sha256: "6f3112146d51108d2ea309d3ebef146408c4b8a03ad32b0b07f98a69bf8ca4f8"

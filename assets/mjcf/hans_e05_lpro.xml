@@ -1,0 +1,69 @@
+<mujoco model="hans_e05_lpro">
+  <compiler angle="radian" />
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" />
+  <asset>
+    <mesh name="elfin_base" content_type="model/stl" file="../meshes/elfin5_l/elfin_base.STL" />
+    <mesh name="elfin_link1" content_type="model/stl" file="../meshes/elfin5_l/elfin_link1.STL" />
+    <mesh name="elfin_link2" content_type="model/stl" file="../meshes/elfin5_l/elfin_link2.STL" />
+    <mesh name="elfin_link3" content_type="model/stl" file="../meshes/elfin5_l/elfin_link3.STL" />
+    <mesh name="elfin_link4" content_type="model/stl" file="../meshes/elfin5_l/elfin_link4.STL" />
+    <mesh name="elfin_link5" content_type="model/stl" file="../meshes/elfin5_l/elfin_link5.STL" />
+    <mesh name="elfin_link6" content_type="model/stl" file="../meshes/elfin5_l/elfin_link6.STL" />
+  </asset>
+  <worldbody>
+    <geom pos="-4.77049e-17 3.45589e-19 -2.84495e-16" quat="1 0 0 0" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="elfin_base" />
+    <body name="elfin_link1" pos="0 0 0.22">
+      <inertial pos="2.74291e-06 -0.00431107 -0.0357493" quat="0.695517 0.13026 -0.130108 0.694522" mass="3.25128" diaginertia="0.0133203 0.0131139 0.00618857" />
+      <joint name="joint1" range="-3.14 3.14" actuatorfrcrange="-420 420" armature="0.15" damping="2.0" />
+      <geom type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="elfin_link1" />
+      <body name="elfin_link2" quat="0.707105 0.707108 0 0">
+        <inertial pos="-1.15597e-05 0.193429 0.127227" quat="0.506948 0.492557 -0.492961 0.507327" mass="3.18677" diaginertia="0.0740414 0.0732638 0.00308788" />
+        <joint name="joint2" range="-2.35 2.35" actuatorfrcrange="-420 420" armature="0.15" damping="2.0" />
+        <geom pos="7.11508e-18 -1.19349e-15 -7.77156e-16" quat="1 0 0 0" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="elfin_link2" />
+        <body name="elfin_link3" pos="0 0.455 0" quat="-2.59734e-06 -0.707105 -0.707108 -2.59735e-06">
+          <inertial pos="0.0290083 8.22342e-06 -0.00396673" quat="0.592349 0.384845 0.382924 0.595303" mass="1.98577" diaginertia="0.00594605 0.00579558 0.00273667" />
+          <joint name="joint3" range="-2.61 2.61" actuatorfrcrange="-200 200" armature="0.12" damping="1.5" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="elfin_link3" />
+          <body name="elfin_link4" quat="0.499998 0.5 0.500002 0.5">
+            <inertial pos="-2.41205e-05 -0.0426548 0.280754" quat="0.984594 0.174854 -0.000277259 0.000469903" mass="1.93994" diaginertia="0.0251008 0.0246405 0.00239704" />
+            <joint name="joint4" range="-3.14 3.14" actuatorfrcrange="-200 200" armature="0.10" damping="1.0" />
+            <geom quat="1 0 0 0" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="elfin_link4" />
+            <body name="elfin_link5" pos="0 0 0.495" quat="0.707105 -0.707108 0 0">
+              <inertial pos="-1.05058e-06 -0.0219935 -0.0031394" quat="0.855822 0.51727 -0.000637753 0.00103862" mass="1.18718" diaginertia="0.00223608 0.0021534 0.00113057" />
+              <joint name="joint5" range="-2.56 2.56" actuatorfrcrange="-69 69" armature="0.08" damping="0.8" />
+              <geom quat="1 0 0 0" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="elfin_link5" />
+              <body name="elfin_link6" quat="0.707105 0.707108 0 0">
+                <inertial pos="-1.59842e-05 -0.000344917 0.128922" quat="-0.00412074 0.707331 0.0035354 0.706861" mass="0.281755" diaginertia="0.000252051 0.000144517 0.000141506" />
+                <joint name="joint6" range="-3.14 3.14" actuatorfrcrange="-69 69" armature="0.05" damping="0.5" />
+                <geom pos="-2.50722e-19 1.57209e-18 -6.66134e-16" quat="1 0 0 0" type="mesh" rgba="0.752941 0.752941 0.752941 1" mesh="elfin_link6" />
+                <frame pos="0 0 0.1565" />
+                <frame pos="0 0.109 0" quat="0.499998 -0.5 0.5 0.500002" />
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="world" body2="elfin_link1" />
+    <exclude body1="world" body2="elfin_link2" />
+    <exclude body1="world" body2="elfin_link3" />
+    <exclude body1="world" body2="elfin_link4" />
+    <exclude body1="world" body2="elfin_link5" />
+    <exclude body1="world" body2="elfin_link6" />
+    <exclude body1="elfin_link1" body2="elfin_link2" />
+    <exclude body1="elfin_link2" body2="elfin_link3" />
+    <exclude body1="elfin_link3" body2="elfin_link4" />
+    <exclude body1="elfin_link4" body2="elfin_link5" />
+    <exclude body1="elfin_link5" body2="elfin_link6" />
+  </contact>
+  <actuator>
+    <position name="act_joint1" joint="joint1" kp="500" kv="50" ctrlrange="-3.14 3.14" />
+    <position name="act_joint2" joint="joint2" kp="600" kv="60" ctrlrange="-2.35 2.35" />
+    <position name="act_joint3" joint="joint3" kp="400" kv="40" ctrlrange="-2.61 2.61" />
+    <position name="act_joint4" joint="joint4" kp="250" kv="25" ctrlrange="-3.14 3.14" />
+    <position name="act_joint5" joint="joint5" kp="150" kv="15" ctrlrange="-2.56 2.56" />
+    <position name="act_joint6" joint="joint6" kp="100" kv="10" ctrlrange="-3.14 3.14" />
+  </actuator>
+</mujoco>
